@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แอปพลิเคชั่นเก็บเงินห้อง</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-color: #fce4ec; /* ชมพูอ่อน */
+            --secondary-color: #ffffff; /* ขาว */
+            --text-color: #333;
+            --accent-color: #ff80ab;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            transition: background-color 0.3s;
+        }
+
+        .auth-container, .app-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-card, .main-card {
+            background-color: var(--secondary-color);
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .main-card {
+            max-width: 800px;
+        }
+
+        .auth-card h2, .main-card h2 {
+            color: var(--accent-color);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            padding: 0.75rem 1rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.25rem rgba(255, 128, 171, 0.25);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            border-radius: 10px;
+            padding: 0.75rem;
+            font-weight: 500;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #f06292;
+            border-color: #f06292;
+        }
+        
+        .btn-secondary {
+            background-color: #e0e0e0;
+            border-color: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-link {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        .btn-link:hover {
+            text-decoration: underline;
+        }
+
+        .table {
+            vertical-align: middle;
+        }
+        
+        .table th {
+            font-weight: 600;
+        }
+
+        .status-paid {
+            color: #28a745;
+            font-weight: 500;
+        }
+
+        .status-unpaid {
+            color: #dc3545;
+            font-weight: 500;
+        }
+
+        .action-btns .btn {
+            margin: 0 4px;
+        }
+
+        #user-info {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="d-flex justify-content-center align-items-center vh-100 position-fixed top-0 start-0 w-100 h-100" style="background-color: rgba(255, 255, 255, 0.8); z-index: 9999;">
+        <div class="spinner-border text-primary" role="status" style="color: var(--accent-color) !important;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+
+    <!-- Authentication Section -->
+    <div id="auth-container" class="auth-container hidden">
+        <div class="auth-card">
+            <ul class="nav nav-pills nav-fill mb-4" id="pills-tab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="pills-login-tab" data-bs-toggle="pill" data-bs-target="#pills-login" type="button" role="tab" aria-controls="pills-login" aria-selected="true">เข้าสู่ระบบ</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="pills-register-tab" data-bs-toggle="pill" data-bs-target="#pills-register" type="button" role="tab" aria-controls="pills-register" aria-selected="false">สมัครสมาชิก</button>
+                </li>
+            </ul>
+            <div class="tab-content" id="pills-tabContent">
+                <!-- Login Form -->
+                <div class="tab-pane fade show active" id="pills-login" role="tabpanel" aria-labelledby="pills-login-tab">
+                    <h2>เข้าสู่ระบบ</h2>
+                    <form id="login-form">
+                        <div class="mb-3">
+                            <label for="login-email" class="form-label">อีเมล</label>
+                            <input type="email" class="form-control" id="login-email" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="login-password" class="form-label">รหัสผ่าน</label>
+                            <input type="password" class="form-control" id="login-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">เข้าสู่ระบบ</button>
+                    </form>
+                </div>
+                <!-- Register Form -->
+                <div class="tab-pane fade" id="pills-register" role="tabpanel" aria-labelledby="pills-register-tab">
+                    <h2>สมัครสมาชิก</h2>
+                    <form id="register-form">
+                        <div class="mb-3">
+                            <label for="register-email" class="form-label">อีเมล</label>
+                            <input type="email" class="form-control" id="register-email" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="register-password" class="form-label">รหัสผ่าน</label>
+                            <input type="password" class="form-control" id="register-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">สมัครสมาชิก</button>
+                    </form>
+                </div>
+            </div>
+             <div id="auth-error" class="alert alert-danger mt-3 hidden"></div>
+        </div>
+    </div>
+
+    <!-- Main App Section -->
+    <div id="app-container" class="app-container hidden">
+        <div class="main-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0">บันทึกการเก็บเงินห้อง</h2>
+                <div>
+                     <span id="user-info" class="me-3"></span>
+                    <button id="logout-btn" class="btn btn-sm btn-outline-danger">ออกจากระบบ</button>
+                </div>
+            </div>
+            
+            <!-- Add/Edit Form -->
+            <form id="data-form" class="mb-4 p-3 border rounded" style="background-color: #fafafa;">
+                <input type="hidden" id="edit-id">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label for="member-name" class="form-label">ชื่อ-สกุล</label>
+                        <input type="text" class="form-control" id="member-name" placeholder="เช่น สมชาย ใจดี" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="amount" class="form-label">จำนวนเงิน (บาท)</label>
+                        <input type="number" class="form-control" id="amount" placeholder="100" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="payment-status" class="form-label">สถานะ</label>
+                        <select class="form-select" id="payment-status">
+                            <option value="ยังไม่จ่าย">ยังไม่จ่าย</option>
+                            <option value="จ่ายแล้ว">จ่ายแล้ว</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" id="submit-btn" class="btn btn-primary w-100">เพิ่ม</button>
+                         <button type="button" id="cancel-edit-btn" class="btn btn-secondary w-100 hidden">ยกเลิก</button>
+                    </div>
+                </div>
+            </form>
+             <div id="app-error" class="alert alert-danger mt-3 hidden"></div>
+
+            <!-- Data Table -->
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">ชื่อ-สกุล</th>
+                            <th scope="col">จำนวนเงิน</th>
+                            <th scope="col">สถานะ</th>
+                            <th scope="col" class="text-center">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="data-table-body">
+                        <!-- Data will be populated here by JavaScript -->
+                    </tbody>
+                </table>
+                 <p id="no-data-message" class="text-center text-muted mt-4 hidden">ยังไม่มีข้อมูล... เริ่มเพิ่มข้อมูลได้เลย!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { 
+            getDatabase, 
+            ref, 
+            set, 
+            push, 
+            onValue, 
+            remove,
+            update
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        // Your web app's Firebase configuration from the prompt
+        const firebaseConfig = {
+            apiKey: "AIzaSyD2SFbPb8w4mcFqDoIJv4rCvJfxvbGaIak",
+            authDomain: "cpnpls505.firebaseapp.com",
+            databaseURL: "https://cpnpls505-default-rtdb.firebaseio.com",
+            projectId: "cpnpls505",
+            storageBucket: "cpnpls505.firebasestorage.app",
+            messagingSenderId: "476249049948",
+            appId: "1:476249049948:web:a6caff45fd415c6a8ecf99",
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // DOM Elements
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const authContainer = document.getElementById('auth-container');
+        const appContainer = document.getElementById('app-container');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const logoutBtn = document.getElementById('logout-btn');
+        const dataForm = document.getElementById('data-form');
+        const dataTableBody = document.getElementById('data-table-body');
+        const userInfo = document.getElementById('user-info');
+        const authErrorDiv = document.getElementById('auth-error');
+        const appErrorDiv = document.getElementById('app-error');
+        const editIdInput = document.getElementById('edit-id');
+        const submitBtn = document.getElementById('submit-btn');
+        const cancelEditBtn = document.getElementById('cancel-edit-btn');
+        const noDataMessage = document.getElementById('no-data-message');
+
+        // --- Authentication ---
+        
+        // Listen for authentication state changes
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // User is signed in
+                authContainer.classList.add('hidden');
+                appContainer.classList.remove('hidden');
+                userInfo.textContent = `ล็อคอินโดย: ${user.email}`;
+                loadData(user.uid);
+            } else {
+                // User is signed out
+                authContainer.classList.remove('hidden');
+                appContainer.classList.add('hidden');
+                dataTableBody.innerHTML = ''; // Clear data when logged out
+            }
+            loadingSpinner.classList.add('hidden');
+        });
+
+        // Register
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            
+            showLoading();
+            createUserWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    // Signed up
+                    registerForm.reset();
+                    hideError('auth');
+                })
+                .catch((error) => {
+                    showError(error.message, 'auth');
+                })
+                .finally(hideLoading);
+        });
+
+        // Login
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            showLoading();
+            signInWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    // Signed in
+                    loginForm.reset();
+                    hideError('auth');
+                })
+                .catch((error) => {
+                    showError(error.message, 'auth');
+                })
+                .finally(hideLoading);
+        });
+
+        // Logout
+        logoutBtn.addEventListener('click', () => {
+            showLoading();
+            signOut(auth).catch((error) => {
+                 showError(error.message, 'app');
+            }).finally(hideLoading);
+        });
+
+
+        // --- CRUD Operations (Create, Read, Update, Delete) ---
+
+        let currentUserId = null; // To store the current user's ID
+        let dataListener = null; // To hold the reference to the onValue listener
+
+        // Main form submission (Add or Update)
+        dataForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('member-name').value;
+            const amount = document.getElementById('amount').value;
+            const status = document.getElementById('payment-status').value;
+            const editId = editIdInput.value;
+
+            if (!name || !amount) {
+                showError('กรุณากรอกชื่อและจำนวนเงิน', 'app');
+                return;
+            }
+            
+            const data = {
+                name: name,
+                amount: parseFloat(amount),
+                status: status
+            };
+
+            if (editId) {
+                // Update existing data
+                updateData(currentUserId, editId, data);
+            } else {
+                // Add new data
+                addData(currentUserId, data);
+            }
+
+            resetForm();
+        });
+
+        // Cancel Edit button
+        cancelEditBtn.addEventListener('click', () => {
+            resetForm();
+        });
+
+
+        // Function to Add data
+        function addData(userId, data) {
+            const dataRef = ref(db, 'users/' + userId + '/members');
+            push(dataRef, data)
+                .then(() => hideError('app'))
+                .catch(e => showError(e.message, 'app'));
+        }
+
+        // Function to Load data
+        function loadData(userId) {
+            currentUserId = userId;
+            const dataRef = ref(db, 'users/' + userId + '/members');
+            
+            // Listen for data changes in real-time
+            dataListener = onValue(dataRef, (snapshot) => {
+                dataTableBody.innerHTML = '';
+                if (snapshot.exists()) {
+                    noDataMessage.classList.add('hidden');
+                    let index = 1;
+                    snapshot.forEach((childSnapshot) => {
+                        const key = childSnapshot.key;
+                        const data = childSnapshot.val();
+                        renderRow(key, data, index);
+                        index++;
+                    });
+                } else {
+                    noDataMessage.classList.remove('hidden');
+                    console.log("No data available");
+                }
+            });
+        }
+        
+        // Function to render a single row in the table
+        function renderRow(key, data, index) {
+            const row = document.createElement('tr');
+            row.setAttribute('data-id', key);
+
+            const statusClass = data.status === 'จ่ายแล้ว' ? 'status-paid' : 'status-unpaid';
+            
+            row.innerHTML = `
+                <th scope="row">${index}</th>
+                <td>${escapeHTML(data.name)}</td>
+                <td>${parseFloat(data.amount).toFixed(2)}</td>
+                <td><span class="${statusClass}">${escapeHTML(data.status)}</span></td>
+                <td class="text-center action-btns">
+                    <button class="btn btn-sm btn-warning edit-btn"><i class="bi bi-pencil-square"></i></button>
+                    <button class="btn btn-sm btn-danger delete-btn"><i class="bi bi-trash3"></i></button>
+                </td>
+            `;
+            dataTableBody.appendChild(row);
+
+            // Add event listeners for new buttons
+            row.querySelector('.edit-btn').addEventListener('click', () => {
+                populateFormForEdit(key, data);
+            });
+            row.querySelector('.delete-btn').addEventListener('click', () => {
+                if (confirm(`คุณแน่ใจหรือไม่ว่าต้องการลบรายการของ "${data.name}"?`)) {
+                    deleteData(currentUserId, key);
+                }
+            });
+        }
+
+        // Function to pre-fill the form for editing
+        function populateFormForEdit(id, data) {
+            editIdInput.value = id;
+            document.getElementById('member-name').value = data.name;
+            document.getElementById('amount').value = data.amount;
+            document.getElementById('payment-status').value = data.status;
+
+            submitBtn.textContent = 'บันทึกการแก้ไข';
+            submitBtn.classList.remove('btn-primary');
+            submitBtn.classList.add('btn-warning');
+            cancelEditBtn.classList.remove('hidden');
+            window.scrollTo(0, 0); // Scroll to top to see the form
+        }
+
+
+        // Function to Update data
+        function updateData(userId, dataId, data) {
+             const dataRef = ref(db, `users/${userId}/members/${dataId}`);
+             update(dataRef, data)
+                .then(() => hideError('app'))
+                .catch(e => showError(e.message, 'app'));
+        }
+
+        // Function to Delete data
+        function deleteData(userId, dataId) {
+            const dataRef = ref(db, `users/${userId}/members/${dataId}`);
+            remove(dataRef)
+                .then(() => hideError('app'))
+                .catch(e => showError(e.message, 'app'));
+        }
+
+
+        // --- Helper Functions ---
+
+        function resetForm() {
+            dataForm.reset();
+            editIdInput.value = '';
+            submitBtn.textContent = 'เพิ่ม';
+            submitBtn.classList.remove('btn-warning');
+            submitBtn.classList.add('btn-primary');
+            cancelEditBtn.classList.add('hidden');
+        }
+
+        function showLoading() {
+            loadingSpinner.classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            loadingSpinner.classList.add('hidden');
+        }
+        
+        function showError(message, type) {
+            const errorDiv = type === 'auth' ? authErrorDiv : appErrorDiv;
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+        }
+
+        function hideError(type) {
+            const errorDiv = type === 'auth' ? authErrorDiv : appErrorDiv;
+            errorDiv.classList.add('hidden');
+        }
+
+        function escapeHTML(str) {
+            return str.toString().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+    </script>
+</body>
+</html>
